@@ -1,0 +1,27 @@
+{
+  "name": "fission-electron-example",
+  "version": "1.0.0",
+  "description": "An Electron palette app with Fission analytics, an offline preview and opt-in tracking.",
+  "private": true,
+  "license": "MIT",
+  "engines": {
+    "node": ">=22.12.0"
+  },
+  "type": "module",
+  "main": "dist/electron.cjs",
+  "scripts": {
+    "start": "npm run build && electron .",
+    "build": "tsc",
+    "doctor": "fission doctor --strict --json",
+    "test": "npm run build && npm run doctor && node --experimental-strip-types test/smoke.ts"
+  },
+  "dependencies": {
+    "@fissiongg/sdk": "0.3.2"
+  },
+  "devDependencies": {
+    "@types/node": "22.19.17",
+    "electron": "42.11.18",
+    "playwright-core": "1.59.1",
+    "typescript": "5.9.3"
+  }
+}

@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta http-equiv="Content-Security-Policy"
+    content="default-src 'self'; connect-src 'none'; object-src 'none'; base-uri 'none'" />
+  <title>Chroma · Fission for Electron</title>
+  <link rel="stylesheet" href="./style.css" />
+  <script type="module" src="./dist/main.js"></script>
+</head>
+<body>
+  <header>
+    <div class="brand"><img src="./icon.svg" width="34" height="34" alt="" />Chroma</div>
+    <button id="collection" aria-pressed="false" disabled>
+      <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M6 4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v17l-6-4-6 4Z"/></svg>
+      Saved <span id="count">0</span>
+    </button>
+  </header>
+  <main>
+    <section aria-label="Palette browser">
+      <div class="toolbar">
+        <div aria-live="polite">
+          <div id="position" class="label"></div>
+          <h1 id="palette"></h1>
+        </div>
+        <nav aria-label="Palette actions">
+          <button id="previous" aria-label="Previous palette" title="Previous palette (←)">
+            <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M20 12H4m7-7-7 7 7 7"/></svg>
+          </button>
+          <button id="next" aria-label="Next palette" title="Next palette (→)">
+            <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 12h16m-7-7 7 7-7 7"/></svg>
+          </button>
+          <button id="save" aria-pressed="false">
+            <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M6 4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v17l-6-4-6 4Z"/></svg>
+            <span id="save-label">Save palette</span>
+          </button>
+        </nav>
+      </div>
+      <div id="swatches"></div>
+      <div class="instructions">
+        <span id="notice" role="status">Select a color to copy its hex code.</span>
+        <span class="keys" aria-hidden="true"><kbd>←</kbd><kbd>→</kbd> Browse palettes</span>
+      </div>
+    </section>
+    <section class="inspector" aria-label="Fission event inspector">
+      <div class="strip">
+        <span class="title">
+          <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M2 12h5l3-9 4 18 3-9h5"/></svg>
+          Fission <span class="runtime">/ Electron</span>
+        </span>
+        <span id="mode" data-mode="preview">Checking</span>
+      </div>
+      <div id="receipt" aria-live="polite">
+        <code id="payload" hidden></code>
+        <span id="message">Save a palette to inspect its event here.</span>
+      </div>
+      <label id="permission" hidden>
+        <input type="checkbox" id="allow" />
+        <span>Share saves, session activity and device details with Fission. This choice is remembered.</span>
+      </label>
+    </section>
+  </main>
+</body>
+</html>

@@ -1,0 +1,104 @@
+# Chroma · Fission for Electron
+
+Build a collection of color palettes and inspect one successful action in
+[Fission](https://fission.gg). Try this Electron app without a key or an account.
+
+![Chroma Electron window showing a saved palette and its local Fission event](preview.png)
+
+## Run locally
+
+Use Node.js 22.12 or newer and npm. On Linux, run the app in a desktop session.
+This example uses `@fissiongg/sdk` 0.3.2.
+
+Start in a terminal with `FISSION_SEND_DEV` unset.
+
+```sh
+git clone https://github.com/SammySergiDev/fission-electron-example.git
+cd fission-electron-example
+npm ci
+npm start
+```
+
+Use the arrow keys to browse. Click a swatch to copy its hex code, choose
+**Save palette**, then open **Saved**. Your collection stays on your device.
+
+The Fission panel shows `palette.saved` once the local write succeeds.
+In **Local preview**, the main process checks that Fission’s local test recorder captured the event.
+No analytics leave your device. Failed saves, removals and color copies
+never trigger `palette.saved`.
+
+## Check the integration offline
+
+Once dependencies are installed, these checks send no analytics.
+
+- `npm run doctor` checks SDK installation and local recording. Look for
+  `installed: true`, `offline: true` and `runtime: "electron"`.
+  `liveVerified: false` is expected.
+- `npm test` runs the build and doctor. It opens a real Electron window in a fresh profile. On headless Linux, use `xvfb-run -a npm test`.
+
+## Send a save to a development app
+
+**Only do this with permission.** Real events count toward usage. Use a
+[separate development app](https://docs.fission.gg/quickstart/#before-you-start)
+and a fresh desktop profile. Chroma remembers consent on that profile.
+
+1. Close Chroma. Supply the development app’s SDK key as `FISSION_API_KEY`
+   through your local environment. Keep keys out of source files, shell
+   history, screenshots and prompts. Never give the app a read token.
+2. Run `FISSION_SEND_DEV=1 npm start`. In PowerShell, set
+   `$env:FISSION_SEND_DEV = '1'` before `npm start`. On a fresh profile,
+   **Analytics off** means the app is waiting for consent.
+3. Open [Events](https://app.fission.gg/app/events) for that app and select
+   **Live**. In Chroma, check **Share saves**, then save a new palette.
+4. Wait for the batch. In event history, open `palette.saved` and check
+   `runtime: "electron"` and `colors: 5`. Copy **Reference → Event id**
+   to verify this exact save. The local panel alone can’t confirm delivery.
+5. Uncheck **Share saves**, save another palette and confirm no new save
+   arrives. Close the app and clear both environment variables. A fresh
+   terminal with the flag unset restores local preview.
+
+## Follow the five setup checks
+
+Open [Onboarding](https://app.fission.gg/app/onboarding) for the same app.
+Look for **SDK installed**, **Runtime detected**, **Event received**,
+**Event visible in reports** and **First dashboard populated**. Processing
+can take a moment. [Check the existing event](https://docs.fission.gg/guide/first-event#setup-progress)
+before resending.
+
+### Optional read-only agent
+
+Connect [Fission MCP](https://docs.fission.gg/guide/mcp#connect-with-oauth)
+at `https://app.fission.gg/mcp`. Access covers every app in the approved
+organization. Reports can reach the agent’s model provider. Sign in and approve
+only an organization whose reports you can share. Give the agent the event
+UUID from **Reference**, then ask it to do this.
+
+> List my apps with `analytics_list_apps` and let me choose one. Use its
+> public `appId` and the supplied `eventId` with `analytics_verify_setup`.
+> Show all five checks and the detected runtime. Don’t send any events.
+
+A pending check can be repeated with the same IDs. To check the CLI separately,
+[review the optional development command](https://docs.fission.gg/guide/first-event#development-check)
+first. `--send-development-event` requires permission and sends two additional
+events, a session start and `fission.setup_verified`. Its returned `eventId`
+identifies the synthetic event. Use the UUID from `palette.saved` for Chroma.
+
+## Use this pattern
+
+```ts
+client.track('palette.saved', { runtime: 'electron', colors: 5 })
+```
+
+- [Main process](src/electron.cts) creates one SDK client, checks each IPC sender and owns consent.
+- [Sandboxed preload](src/preload.cts) lets the renderer report a save without passing arbitrary data or reading the key.
+- [Save handler](src/main.ts) tracks after [local storage](src/palettes.ts)
+  succeeds. Replace this step with a real success in your app.
+
+Fission also manages sessions, an installation ID, version and device metadata.
+Consent changes can send a receipt, including when you opt out.
+Chroma never sends palette names, hex codes or clipboard contents. Crash
+capture stays off and the app never calls `identify`.
+
+[Electron quickstart](https://docs.fission.gg/quickstart/electron) ·
+[Tauri version](https://github.com/SammySergiDev/fission-tauri-example) ·
+[MIT license](LICENSE)
