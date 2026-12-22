@@ -8,7 +8,7 @@ Build a collection of color palettes and inspect one successful action in
 ## Run locally
 
 Use Node.js 22.12 or newer and npm. On Linux, run the app in a desktop session.
-This example uses `@fissiongg/sdk` 0.3.2.
+This example uses `@fissiongg/sdk` 0.4.0.
 
 Start in a terminal with `FISSION_SEND_DEV` unset.
 
@@ -42,12 +42,35 @@ Once dependencies are installed, these checks send no analytics.
 [separate development app](https://docs.fission.gg/quickstart/#before-you-start)
 and a fresh desktop profile. Chroma remembers consent on that profile.
 
-1. Close Chroma. Supply the development app’s SDK key as `FISSION_API_KEY`
-   through your local environment. Keep keys out of source files, shell
-   history, screenshots and prompts. Never give the app a read token.
-2. Run `FISSION_SEND_DEV=1 npm start`. In PowerShell, set
-   `$env:FISSION_SEND_DEV = '1'` before `npm start`. On a fresh profile,
-   **Analytics off** means the app is waiting for consent.
+1. Close Chroma. In the terminal you’ll start it from, set the development
+   app’s SDK key and the flag that allows sending. Copy the key from
+   **Developers → SDK & Keys**. Keep it out of source files, screenshots and
+   prompts. Never give the app a read token.
+
+   **macOS or Linux**
+
+   ```sh
+   export FISSION_API_KEY="your SDK key"
+   export FISSION_SEND_DEV=1
+   ```
+
+   **Windows PowerShell**
+
+   ```powershell
+   $env:FISSION_API_KEY = "your SDK key"
+   $env:FISSION_SEND_DEV = "1"
+   ```
+
+   **Windows Command Prompt**
+
+   ```bat
+   set "FISSION_API_KEY=your SDK key"
+   set "FISSION_SEND_DEV=1"
+   ```
+
+2. Run `npm start` in that terminal. On a fresh profile, **Analytics off**
+   means the app is waiting for consent. **Local preview** means the key or the
+   flag is missing.
 3. Open [Events](https://app.fission.gg/app/events) for that app and select
    **Live**. In Chroma, check **Share saves**, then save a new palette.
 4. Wait for the batch. In event history, open `palette.saved` and check
@@ -96,8 +119,13 @@ client.track('palette.saved', { runtime: 'electron', colors: 5 })
 
 Fission also manages sessions, an installation ID, version and device metadata.
 Consent changes can send a receipt, including when you opt out.
-Chroma never sends palette names, hex codes or clipboard contents. Crash
-capture stays off and the app never calls `identify`.
+Once you opt in, it also counts process crashes, without the message or a
+stack trace. Set `captureCrashes: false` to turn that off. Chroma never sends
+palette names, hex codes or clipboard contents and never calls `identify`.
+
+A packaged app can’t see variables from your terminal. Before you ship your
+own, [add the key at build time](https://docs.fission.gg/quickstart/electron#packaged-key).
+Anyone can extract a key from a desktop app, so use only an SDK key.
 
 [Electron quickstart](https://docs.fission.gg/quickstart/electron) ·
 [Tauri version](https://github.com/SammySergiDev/fission-tauri-example) ·

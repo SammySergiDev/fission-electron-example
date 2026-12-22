@@ -16,7 +16,6 @@ const client = initElectronAnalytics({
   sendInDevelopment: Boolean(key),
   storageDir: join(app.getPath('userData'), key ? 'analytics' : 'preview'),
   autoTrack: false,
-  captureCrashes: false,
   consent: { analytics: key ? 'denied' : 'granted', identify: 'denied', diagnostics: 'denied' },
 })
 
