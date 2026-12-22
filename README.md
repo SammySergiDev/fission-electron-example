@@ -112,7 +112,7 @@ identifies the synthetic event. Use the UUID from `palette.saved` for Chroma.
 client.track('palette.saved', { runtime: 'electron', colors: 5 })
 ```
 
-- [Main process](src/electron.cts) creates one SDK client, checks each IPC sender and owns consent.
+- [Main process](src/electron.cts) creates one SDK client, checks each IPC sender and owns consent. It reports a choice as saved only when `saveConsent` returns `true`, and otherwise asks for a retry.
 - [Sandboxed preload](src/preload.cts) lets the renderer report a save without passing arbitrary data or reading the key.
 - [Save handler](src/main.ts) tracks after [local storage](src/palettes.ts)
   succeeds. Replace this step with a real success in your app.
