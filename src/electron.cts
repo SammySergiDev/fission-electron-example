@@ -16,7 +16,6 @@ const client = initElectronAnalytics({
   sendInDevelopment: Boolean(key),
   storageDir: join(app.getPath('userData'), key ? 'analytics' : 'preview'),
   autoTrack: false,
-  captureCrashes: false,
   consent: { analytics: key ? 'denied' : 'granted', identify: 'denied', diagnostics: 'denied' },
 })
 
@@ -37,10 +36,15 @@ ipcMain.handle('chroma:mode', (event) => {
   return mode()
 })
 
-ipcMain.handle('chroma:allow', (event, enabled: unknown) => {
+ipcMain.handle('chroma:allow', async (event, enabled: unknown) => {
   assert_sender(event)
   if (key && typeof enabled === 'boolean') {
-    client.setConsent({ analytics: enabled ? 'granted' : 'denied' })
+    // A failed save stops collection now, but an older choice may still be on disk.
+    // Send the full choice so a retry replaces it, and never report it as saved.
+    const saved = await client.saveConsent({
+      analytics: enabled ? 'granted' : 'denied', identify: 'denied', diagnostics: 'denied',
+    })
+    if (!saved) throw new Error('Consent could not be saved.')
   }
   return mode()
 })

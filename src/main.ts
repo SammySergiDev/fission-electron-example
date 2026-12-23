@@ -140,8 +140,11 @@ allow.onchange = async () => {
       ? 'Save a new palette to record your first event.'
       : 'Analytics off. New saves stay on this device.'
   } catch {
+    // Put the box back so the person can make the same choice again.
     allow.checked = !allow.checked
-    message.textContent = 'Could not confirm your choice. Please try again.'
+    mode.dataset.mode = 'off'
+    mode.textContent = 'Choice not saved'
+    message.textContent = 'Your choice was not saved. Sharing is paused. Try again before you quit.'
   } finally {
     allow.disabled = false
   }
