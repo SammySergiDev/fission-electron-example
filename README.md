@@ -8,7 +8,7 @@ Build a collection of color palettes and inspect one successful action in
 ## Run locally
 
 Use Node.js 22.12 or newer and npm. On Linux, run the app in a desktop session.
-This example uses `@fissiongg/sdk` 0.4.0.
+This example uses `@fissiongg/sdk` 0.5.0.
 
 Start in a terminal with `FISSION_SEND_DEV` unset.
 
@@ -36,14 +36,16 @@ Once dependencies are installed, these checks send no analytics.
   `liveVerified: false` is expected.
 - `npm test` runs the build and doctor. It opens a real Electron window in a fresh profile. On headless Linux, use `xvfb-run -a npm test`.
 
-## Send a save to a development app
+## Send a save to Development
 
-**Only do this with permission.** Real events count toward usage. Use a
-[separate development app](https://docs.fission.gg/quickstart/#before-you-start)
+**Only do this with permission.** Real events count toward usage. Use
+[your app’s SDK key](https://docs.fission.gg/quickstart/#before-you-start)
 and a fresh desktop profile. Chroma remembers consent on that profile.
+The code sets `environment: 'development'`, so these events stay out of your
+[Production reports](https://docs.fission.gg/guide/environments).
 
-1. Close Chroma. In the terminal you’ll start it from, set the development
-   app’s SDK key and the flag that allows sending. Copy the key from
+1. Close Chroma. In the terminal you’ll start it from, set the SDK key and
+   the flag that allows sending. Copy the key from
    **Developers → SDK & Keys**. Keep it out of source files, screenshots and
    prompts. Never give the app a read token.
 
@@ -71,21 +73,22 @@ and a fresh desktop profile. Chroma remembers consent on that profile.
 2. Run `npm start` in that terminal. On a fresh profile, **Analytics off**
    means the app is waiting for consent. **Local preview** means the key or the
    flag is missing.
-3. Open [Events](https://app.fission.gg/app/events) for that app and select
-   **Live**. In Chroma, check **Share saves**, then save a new palette.
-4. Wait for the batch. In event history, open `palette.saved` and check
+3. In Chroma, check **Share saves**, then save a new palette.
+4. Open [Events](https://app.fission.gg/app/events) for that app and select
+   **Development**. Wait for the batch, reload history, open `palette.saved` and check
    `runtime: "electron"` and `colors: 5`. Copy **Reference → Event id**
    to verify this exact save. The local panel alone can’t confirm delivery.
 5. Uncheck **Share saves**, save another palette and confirm no new save
    arrives. Close the app and clear both environment variables. A fresh
    terminal with the flag unset restores local preview.
 
-## Follow the five setup checks
+## Follow setup progress
 
-Open [Onboarding](https://app.fission.gg/app/onboarding) for the same app.
-Look for **SDK installed**, **Runtime detected**, **Event received**,
-**Event visible in reports** and **First dashboard populated**. Processing
-can take a moment. [Check the existing event](https://docs.fission.gg/guide/first-event#setup-progress)
+Open [Setup](https://app.fission.gg/app/onboarding#setup-progress) for the
+same app. It moves from **Waiting** to **Connected** once Fission stores an
+event. Development events never make an app **Live**. That takes a completed
+action from a released build. Processing can take a moment, so
+[check the existing event](https://docs.fission.gg/guide/first-event#setup-progress)
 before resending.
 
 ### Optional read-only agent
@@ -98,12 +101,14 @@ UUID from **Reference**, then ask it to do this.
 
 > List my apps with `analytics_list_apps` and let me choose one. Use its
 > public `appId` and the supplied `eventId` with `analytics_verify_setup`.
-> Show all five checks and the detected runtime. Don’t send any events.
+> Show the setup stage, which environments have data and the detected
+> runtime. Don’t send any events.
 
 A pending check can be repeated with the same IDs. To check the CLI separately,
 [review the optional development command](https://docs.fission.gg/guide/first-event#development-check)
-first. `--send-development-event` requires permission and sends two additional
-events, a session start and `fission.setup_verified`. Its returned `eventId`
+first. `npx --no-install fission doctor --live --json` requires permission and
+sends two additional events, a session start and `fission.setup_verified`. They
+count toward usage but never appear in reports. Its returned `eventId`
 identifies the synthetic event. Use the UUID from `palette.saved` for Chroma.
 
 ## Use this pattern
@@ -125,6 +130,8 @@ palette names, hex codes or clipboard contents and never calls `identify`.
 
 A packaged app can’t see variables from your terminal. Before you ship your
 own, [add the key at build time](https://docs.fission.gg/quickstart/electron#packaged-key).
+Drop the `environment` line too, or set it to `'production'`. If you ship
+Electron’s stock binary, [check both options](https://docs.fission.gg/guide/environments#stock-electron).
 Anyone can extract a key from a desktop app, so use only an SDK key.
 
 [Electron quickstart](https://docs.fission.gg/quickstart/electron) ·
