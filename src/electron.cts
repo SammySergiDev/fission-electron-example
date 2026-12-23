@@ -14,6 +14,8 @@ const client = initElectronAnalytics({
   apiKey: key || 'offline',
   testMode: !key,
   sendInDevelopment: Boolean(key),
+  // This example only sends during an approved test. Don't ship this label.
+  environment: 'development',
   storageDir: join(app.getPath('userData'), key ? 'analytics' : 'preview'),
   autoTrack: false,
   consent: { analytics: key ? 'denied' : 'granted', identify: 'denied', diagnostics: 'denied' },
