@@ -16,7 +16,7 @@
     "test": "npm run build && npm run doctor && node --experimental-strip-types test/smoke.ts"
   },
   "dependencies": {
-    "@fissiongg/sdk": "0.5.0"
+    "@fissiongg/sdk": "0.5.1"
   },
   "devDependencies": {
     "@types/node": "22.19.17",
