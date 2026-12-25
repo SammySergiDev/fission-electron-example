@@ -8,7 +8,7 @@ Build a collection of color palettes and inspect one successful action in
 ## Run locally
 
 Use Node.js 22.12 or newer and npm. On Linux, run the app in a desktop session.
-This example uses `@fissiongg/sdk` 0.5.1.
+This example uses `@fissiongg/sdk` 0.5.2.
 
 Start in a terminal with `FISSION_SEND_DEV` unset.
 
