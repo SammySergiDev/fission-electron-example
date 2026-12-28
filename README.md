@@ -7,8 +7,13 @@ Build a collection of color palettes and inspect one successful action in
 
 ## Run locally
 
-Use Node.js 22.12 or newer and npm. On Linux, run the app in a desktop session.
-This example uses `@fissiongg/sdk` 0.5.3.
+Use Node.js 22.12 or newer and npm. Chroma runs on x64 and arm64 builds
+of Windows, macOS and Linux. On macOS, use Ventura (13) or newer.
+On Linux, run the app in a desktop session.
+
+Chroma now uses Electron 45.8.2. Compared with Electron 42, this example
+no longer supports macOS 12, 32-bit Windows or 32-bit ARM Linux.
+The requirements for `@fissiongg/sdk` 0.5.3 haven’t changed.
 
 Start in a terminal with `FISSION_SEND_DEV` unset.
 
