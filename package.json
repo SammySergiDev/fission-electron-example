@@ -19,9 +19,9 @@
     "@fissiongg/sdk": "0.5.3"
   },
   "devDependencies": {
-    "@types/node": "22.19.17",
+    "@types/node": "22.20.8",
     "electron": "42.11.18",
-    "playwright-core": "1.59.1",
+    "playwright-core": "1.66.1",
     "typescript": "5.9.3"
   }
 }
