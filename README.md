@@ -24,6 +24,11 @@ npm ci
 npm start
 ```
 
+`npm ci` doesn't download the Electron runtime. The first `npm start` or
+`npm test` gets it from GitHub, so keep network access for that run. To
+download it ahead of time, run `npx --no-install install-electron` after
+`npm ci`.
+
 Use the arrow keys to browse. Click a swatch to copy its hex code, choose
 **Save palette**, then open **Saved**. Your collection stays on your device.
 
